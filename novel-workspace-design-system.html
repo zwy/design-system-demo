@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novel Workspace — Frontend Design System</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background-color: #0f0f0f;
+    color: #e5e5e5;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin: 0;
+  }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #2e2e2e; border-radius: 3px; }
+  :focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 4px; }
+
+  /* ── 按钮 ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    padding: 0.4375rem 0.875rem;
+    font-size: 0.875rem; font-weight: 500; line-height: 1.4;
+    border-radius: 0.5rem; border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    white-space: nowrap; user-select: none; text-decoration: none;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+  .btn-primary { background-color: #6366f1; color: #fff; border-color: #6366f1; }
+  .btn-primary:hover { background-color: #4f46e5; border-color: #4f46e5; }
+  .btn-secondary { background-color: #242424; color: #e5e5e5; border-color: rgba(255,255,255,0.14); }
+  .btn-secondary:hover { background-color: #2e2e2e; border-color: rgba(255,255,255,0.2); }
+  .btn-ghost { background-color: transparent; color: #a3a3a3; border-color: transparent; }
+  .btn-ghost:hover { background-color: #242424; color: #e5e5e5; }
+  .btn-danger { background-color: rgba(239,68,68,0.12); color: #ef4444; border-color: rgba(239,68,68,0.25); }
+  .btn-danger:hover { background-color: rgba(239,68,68,0.2); }
+  .btn-sm { padding: 0.3125rem 0.625rem; font-size: 0.8125rem; }
+  .btn-lg { padding: 0.625rem 1.25rem; font-size: 1rem; }
+  .btn-icon { padding: 0.4375rem; }
+
+  /* ── 输入框 ── */
+  .form-input {
+    width: 100%; background-color: #242424; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 0.5rem; padding: 0.4375rem 0.75rem;
+    font-size: 0.875rem; color: #e5e5e5;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    transition: border-color 150ms ease, box-shadow 150ms ease; outline: none;
+  }
+  .form-input::placeholder { color: #525252; }
+  .form-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
+  .form-textarea { resize: vertical; min-height: 100px; font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 0.8125rem; line-height: 1.7; }
+  .form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23737373' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2rem; }
+  .form-label { display: block; font-size: 0.8125rem; font-weight: 500; color: #a3a3a3; margin-bottom: 0.375rem; }
+
+  /* ── 卡片 ── */
+  .card { background-color: #1a1a1a; border: 1px solid rgba(255,255,255,0.08); border-radius: 0.75rem; padding: 1rem; }
+
+  /* ── Badge ── */
+  .badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.1875rem 0.5rem; font-size: 0.75rem; font-weight: 500; border-radius: 9999px; border: 1px solid transparent; line-height: 1.4; }
+  .badge-dot::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: currentColor; }
+  .badge-success { background-color: rgba(34,197,94,0.12); color: #22c55e; border-color: rgba(34,197,94,0.2); }
+  .badge-warning { background-color: rgba(245,158,11,0.12); color: #f59e0b; border-color: rgba(245,158,11,0.2); }
+  .badge-error   { background-color: rgba(239,68,68,0.12);  color: #ef4444; border-color: rgba(239,68,68,0.2); }
+  .badge-info    { background-color: rgba(56,189,248,0.12); color: #38bdf8; border-color: rgba(56,189,248,0.2); }
+  .badge-neutral { background-color: #242424; color: #a3a3a3; border-color: rgba(255,255,255,0.14); }
+  .badge-primary { background-color: rgba(99,102,241,0.15); color: #6366f1; border-color: rgba(99,102,241,0.25); }
+
+  /* ── 进度条 ── */
+  .progress-track { height: 6px; border-radius: 3px; background-color: #2e2e2e; overflow: hidden; }
+  .progress-bar { height: 100%; border-radius: 3px; background-color: #6366f1; transition: width 300ms ease; }
+
+  /* ── 分隔线 ── */
+  .divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 0; }
+
+  /* ── Sidebar ── */
+  .sidebar { width: 220px; min-height: 100vh; background-color: #1a1a1a; border-right: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; padding: 1rem 0; position: fixed; top: 0; left: 0; z-index: 40; }
+  .nav-item { display: flex; align-items: center; gap: 0.625rem; padding: 0.4375rem 0.875rem; margin: 0.125rem 0.5rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 450; color: #a3a3a3; cursor: pointer; transition: background-color 150ms ease, color 150ms ease; text-decoration: none; }
+  .nav-item:hover { background-color: #242424; color: #e5e5e5; }
+  .nav-item.active { background-color: rgba(99,102,241,0.15); color: #6366f1; }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .nav-section-title { font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #525252; padding: 0.625rem 1.375rem 0.3rem; margin-top: 0.5rem; }
+
+  /* ── 表格 ── */
+  .table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  .table th { text-align: left; padding: 0.5rem 0.75rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #525252; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; }
+  .table td { padding: 0.625rem 0.75rem; color: #e5e5e5; border-bottom: 1px solid rgba(255,255,255,0.08); vertical-align: middle; }
+  .table tbody tr:last-child td { border-bottom: none; }
+  .table tbody tr:hover td { background-color: #242424; }
+
+  /* ── Skeleton ── */
+  @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+  .skeleton { background: linear-gradient(90deg, #242424 25%, #2e2e2e 50%, #242424 75%); background-size: 800px 100%; animation: shimmer 1.5s ease-in-out infinite; border-radius: 4px; }
+
+  /* ── 代码块 ── */
+  .code-block { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 0.8125rem; background-color: #242424; border: 1px solid rgba(255,255,255,0.08); border-radius: 0.5rem; padding: 0.75rem 1rem; overflow-x: auto; line-height: 1.7; color: #a5f3fc; }
+
+  /* ── 主内容区 ── */
+  .main-content { margin-left: 220px; padding: 1.5rem; min-height: 100vh; }
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .page-title { font-size: 1.125rem; font-weight: 600; color: #e5e5e5; line-height: 1.3; }
+  .page-subtitle { font-size: 0.8125rem; color: #a3a3a3; margin-top: 0.1875rem; }
+
+  /* ── KPI ── */
+  .kpi-value { font-size: 1.75rem; font-weight: 700; color: #e5e5e5; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kpi-label { font-size: 0.8125rem; color: #a3a3a3; margin-bottom: 0.375rem; }
+  .kpi-delta { font-size: 0.75rem; margin-top: 0.25rem; }
+  .kpi-delta.up { color: #22c55e; }
+  .kpi-delta.down { color: #ef4444; }
+
+  /* ── Tooltip ── */
+  [data-tooltip] { position: relative; }
+  [data-tooltip]:hover::after { content: attr(data-tooltip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background-color: #2e2e2e; color: #e5e5e5; border: 1px solid rgba(255,255,255,0.14); border-radius: 4px; padding: 0.25rem 0.5rem; font-size: 0.75rem; white-space: nowrap; pointer-events: none; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+
+  /* ── 空状态 ── */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3rem 2rem; color: #525252; }
+  .empty-state-icon { opacity: 0.3; margin-bottom: 0.75rem; }
+  .empty-state h3 { font-size: 0.9375rem; font-weight: 500; color: #a3a3a3; margin-bottom: 0.375rem; }
+  .empty-state p { font-size: 0.8125rem; color: #525252; max-width: 28ch; }
+
+  /* ── section 标题 ── */
+  .section-title { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #525252; margin-bottom: 1rem; }
+
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  section { margin-bottom: 2.5rem; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar" x-data="{ active: 'queue' }">
+  <div style="padding: 0 1rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 0.5rem;">
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="Novel Workspace">
+        <rect width="28" height="28" rx="7" fill="#6366f1"/>
+        <path d="M8 8h7.5a4.5 4.5 0 0 1 0 9H8V8z" fill="white" opacity="0.9"/>
+        <rect x="8" y="19" width="12" height="1.5" rx="0.75" fill="white" opacity="0.5"/>
+      </svg>
+      <div>
+        <div style="font-size:0.875rem; font-weight:600; color:#e5e5e5; line-height:1.2;">Novel WS</div>
+        <div style="font-size:0.6875rem; color:#525252;">v2.0</div>
+      </div>
+    </div>
+  </div>
+  <nav style="flex:1; overflow-y:auto;">
+    <div class="nav-section-title">工作流</div>
+    <a class="nav-item" :class="{ active: active === 'queue' }" @click.prevent="active='queue'" href="#">
+      <i data-lucide="layers" class="nav-icon"></i> 图片生成队列
+    </a>
+    <a class="nav-item" :class="{ active: active === 'prompt' }" @click.prevent="active='prompt'" href="#">
+      <i data-lucide="flask-conical" class="nav-icon"></i> 提示词实验室
+    </a>
+    <a class="nav-item" :class="{ active: active === 'novel' }" @click.prevent="active='novel'" href="#">
+      <i data-lucide="book-open" class="nav-icon"></i> 小说解析
+    </a>
+    <a class="nav-item" :class="{ active: active === 'gallery' }" @click.prevent="active='gallery'" href="#">
+      <i data-lucide="image" class="nav-icon"></i> 插画集成
+    </a>
+    <div class="nav-section-title">系统</div>
+    <a class="nav-item" :class="{ active: active === 'settings' }" @click.prevent="active='settings'" href="#">
+      <i data-lucide="settings" class="nav-icon"></i> 配置
+    </a>
+    <a class="nav-item" @click.prevent="" href="#">
+      <i data-lucide="terminal" class="nav-icon"></i> 日志
+    </a>
+  </nav>
+  <div style="padding: 0.75rem 1rem; border-top: 1px solid rgba(255,255,255,0.08); margin-top:0.5rem;">
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      <div style="width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;"></div>
+      <div style="font-size:0.75rem; color:#a3a3a3;">ComfyUI 已连接</div>
+    </div>
+  </div>
+</aside>
+
+<main class="main-content">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">设计规范 Design System</h1>
+      <p class="page-subtitle">Novel Workspace · 前端组件与样式参考文档 — 给 Claude / Copilot 的 spec</p>
+    </div>
+    <div style="display:flex;gap:0.5rem;">
+      <button class="btn btn-secondary btn-sm"><i data-lucide="download" style="width:14px;height:14px;"></i> 导出</button>
+      <button class="btn btn-primary btn-sm"><i data-lucide="plus" style="width:14px;height:14px;"></i> 新建任务</button>
+    </div>
+  </div>
+
+  <!-- 01 颜色 -->
+  <section>
+    <div class="section-title">01 · 颜色系统 Color Tokens</div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:0.75rem;">
+      <div><div style="height:48px;border-radius:8px;background:#0f0f0f;border:1px solid rgba(255,255,255,0.14);"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">bg <span style="color:#525252;">#0f0f0f</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#1a1a1a;border:1px solid rgba(255,255,255,0.14);"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">surface <span style="color:#525252;">#1a1a1a</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#242424;border:1px solid rgba(255,255,255,0.14);"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">surface-2 <span style="color:#525252;">#242424</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#2e2e2e;border:1px solid rgba(255,255,255,0.14);"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">surface-3 <span style="color:#525252;">#2e2e2e</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#6366f1;"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">primary <span style="color:#525252;">#6366f1</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#22c55e;"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">success <span style="color:#525252;">#22c55e</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#f59e0b;"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">warning <span style="color:#525252;">#f59e0b</span></div></div>
+      <div><div style="height:48px;border-radius:8px;background:#ef4444;"></div><div style="font-size:0.75rem;color:#a3a3a3;margin-top:0.375rem;">error <span style="color:#525252;">#ef4444</span></div></div>
+    </div>
+  </section>
+
+  <!-- 02 按钮 -->
+  <section>
+    <div class="section-title">02 · 按钮 Buttons</div>
+    <div class="card" style="display:flex;flex-direction:column;gap:1.25rem;">
+      <div>
+        <div class="form-label" style="margin-bottom:0.625rem;">变体 Variants</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+          <button class="btn btn-primary"><i data-lucide="zap" style="width:14px;height:14px;"></i> Primary</button>
+          <button class="btn btn-secondary">Secondary</button>
+          <button class="btn btn-ghost">Ghost</button>
+          <button class="btn btn-danger"><i data-lucide="trash-2" style="width:14px;height:14px;"></i> Danger</button>
+          <button class="btn btn-primary" disabled>Disabled</button>
+        </div>
+      </div>
+      <hr class="divider">
+      <div>
+        <div class="form-label" style="margin-bottom:0.625rem;">尺寸 Sizes</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+          <button class="btn btn-secondary btn-sm">Small</button>
+          <button class="btn btn-secondary">Default</button>
+          <button class="btn btn-secondary btn-lg">Large</button>
+          <button class="btn btn-secondary btn-icon" data-tooltip="图标按钮"><i data-lucide="settings" style="width:16px;height:16px;"></i></button>
+        </div>
+      </div>
+      <hr class="divider">
+      <div x-data="{ loading: false }">
+        <div class="form-label" style="margin-bottom:0.625rem;">Loading 状态 (Alpine.js)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+          <button class="btn btn-primary" @click="loading=true; setTimeout(()=>loading=false, 2000)" :disabled="loading">
+            <svg x-show="loading" style="width:14px;height:14px;animation:spin 1s linear infinite;flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/></svg>
+            <i x-show="!loading" data-lucide="play" style="width:14px;height:14px;"></i>
+            <span x-text="loading ? '生成中...' : '开始生成'"></span>
+          </button>
+          <span style="font-size:0.75rem;color:#525252;">点击体验 loading 状态</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 表单 -->
+  <section>
+    <div class="section-title">03 · 表单 Forms</div>
+    <div class="card" style="max-width:560px;">
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div><label class="form-label">模型名称</label><input type="text" class="form-input" value="flux-dev"></div>
+        <div><label class="form-label">目标分辨率</label><select class="form-input form-select"><option>768 × 1024 (竖版)</option><option>1024 × 768 (横版)</option><option>1024 × 1024 (方形)</option></select></div>
+        <div>
+          <label class="form-label">提示词 Prompt <span style="float:right;font-weight:400;color:#525252;">支持 Lora 标签</span></label>
+          <textarea class="form-input form-textarea" placeholder="描述场景、人物、风格..."></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+          <div><label class="form-label">Steps</label><input type="number" class="form-input" value="28"></div>
+          <div><label class="form-label">CFG Scale</label><input type="number" class="form-input" value="7.0" step="0.5"></div>
+        </div>
+        <div>
+          <label class="form-label" style="color:#ef4444;">API Key</label>
+          <input type="text" class="form-input" placeholder="sk-..." style="border-color:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,0.12);">
+          <p style="font-size:0.75rem;color:#ef4444;margin-top:0.3rem;">API Key 不能为空</p>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+          <button class="btn btn-ghost">重置</button>
+          <button class="btn btn-primary"><i data-lucide="send" style="width:14px;height:14px;"></i> 提交任务</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 状态 -->
+  <section>
+    <div class="section-title">04 · 状态 Status & 进度 Progress</div>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="card">
+        <div class="form-label" style="margin-bottom:0.625rem;">状态 Badge</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
+          <span class="badge badge-success badge-dot">已完成</span>
+          <span class="badge badge-warning badge-dot">生成中</span>
+          <span class="badge badge-error badge-dot">失败</span>
+          <span class="badge badge-info badge-dot">队列中</span>
+          <span class="badge badge-neutral">已跳过</span>
+          <span class="badge badge-primary">精选</span>
+        </div>
+      </div>
+      <div class="card" x-data="{ progress: 65 }">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.625rem;">
+          <div class="form-label" style="margin-bottom:0;">生成进度</div>
+          <span style="font-size:0.8125rem;font-weight:500;color:#6366f1;font-variant-numeric:tabular-nums;" x-text="progress + '%'"></span>
+        </div>
+        <div class="progress-track"><div class="progress-bar" :style="'width:' + progress + '%'"></div></div>
+        <div style="display:flex;gap:0.5rem;margin-top:0.75rem;">
+          <button class="btn btn-secondary btn-sm" @click="progress = Math.max(0, progress - 10)">−10%</button>
+          <button class="btn btn-secondary btn-sm" @click="progress = Math.min(100, progress + 10)">+10%</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.75rem;">
+        <div class="card"><div class="kpi-label">已生成图片</div><div class="kpi-value">1,284</div><div class="kpi-delta up">↑ 今日 +46</div></div>
+        <div class="card"><div class="kpi-label">队列任务</div><div class="kpi-value">23</div><div class="kpi-delta" style="color:#525252;">3 运行中</div></div>
+        <div class="card"><div class="kpi-label">失败率</div><div class="kpi-value">2.1%</div><div class="kpi-delta down">↑ +0.3%</div></div>
+        <div class="card"><div class="kpi-label">Token 消耗</div><div class="kpi-value">48.2k</div><div class="kpi-delta up">↓ −12%</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 表格 -->
+  <section>
+    <div class="section-title">05 · 表格 Table</div>
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table class="table">
+        <thead><tr><th>任务 ID</th><th>小说章节</th><th>模型</th><th>状态</th><th>耗时</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="font-family:monospace;font-size:0.8125rem;color:#525252;">#1042</td>
+            <td>第三章 · 望月楼</td><td>flux-dev</td>
+            <td><span class="badge badge-success badge-dot">已完成</span></td>
+            <td style="font-variant-numeric:tabular-nums;color:#a3a3a3;">4.2s</td>
+            <td><div style="display:flex;gap:0.375rem;">
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="查看"><i data-lucide="eye" style="width:14px;height:14px;"></i></button>
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="重试"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i></button>
+            </div></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:0.8125rem;color:#525252;">#1043</td>
+            <td>第三章 · 剑影</td><td>flux-dev</td>
+            <td><span class="badge badge-warning badge-dot">生成中</span></td>
+            <td style="color:#a3a3a3;">—</td>
+            <td><button class="btn btn-ghost btn-sm btn-icon" data-tooltip="取消"><i data-lucide="x" style="width:14px;height:14px;"></i></button></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:0.8125rem;color:#525252;">#1044</td>
+            <td>第四章 · 初见</td><td>sdxl-turbo</td>
+            <td><span class="badge badge-error badge-dot">失败</span></td>
+            <td style="color:#a3a3a3;">—</td>
+            <td><div style="display:flex;gap:0.375rem;">
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="查看错误"><i data-lucide="alert-circle" style="width:14px;height:14px;color:#ef4444;"></i></button>
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="重试"><i data-lucide="refresh-cw" style="width:14px;height:14px;"></i></button>
+            </div></td>
+          </tr>
+          <tr>
+            <td style="font-family:monospace;font-size:0.8125rem;color:#525252;">#1045</td>
+            <td>第四章 · 对话</td><td>flux-schnell</td>
+            <td><span class="badge badge-info badge-dot">队列中</span></td>
+            <td style="color:#a3a3a3;">—</td><td></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 06 日志 -->
+  <section>
+    <div class="section-title">06 · 日志 &amp; 代码块 Logs</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.08);">
+        <span style="font-size:0.75rem;color:#525252;font-family:monospace;">task_1043.log</span>
+        <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="复制"><i data-lucide="copy" style="width:14px;height:14px;"></i></button>
+      </div>
+      <pre class="code-block" style="border:none;border-radius:0;margin:0;">[2026-05-10 15:32:01] INFO  Task #1043 started
+[2026-05-10 15:32:01] INFO  Model: flux-dev | Steps: 28 | CFG: 7.0
+[2026-05-10 15:32:02] INFO  Prompt extracted: "woman standing in a library..."
+[2026-05-10 15:32:02] DEBUG Sending to ComfyUI API...
+<span style="color:#86efac;">[2026-05-10 15:32:06] INFO  Image generated: output/ch03_1043.png</span>
+<span style="color:#fca5a5;">[2026-05-10 15:32:07] WARN  Low similarity score: 0.61 (threshold: 0.70)</span></pre>
+    </div>
+  </section>
+
+  <!-- 07 骨架 & 空状态 -->
+  <section>
+    <div class="section-title">07 · 骨架屏 &amp; 空状态</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="card" style="display:flex;flex-direction:column;gap:0.625rem;">
+        <div class="form-label" style="margin-bottom:0.25rem;">骨架屏 Skeleton</div>
+        <div style="display:flex;gap:0.625rem;align-items:center;">
+          <div class="skeleton" style="width:36px;height:36px;border-radius:8px;flex-shrink:0;"></div>
+          <div style="flex:1;"><div class="skeleton" style="height:12px;width:60%;margin-bottom:0.375rem;"></div><div class="skeleton" style="height:10px;width:40%;"></div></div>
+        </div>
+        <div class="skeleton" style="height:10px;width:100%;"></div>
+        <div class="skeleton" style="height:10px;width:85%;"></div>
+        <div class="skeleton" style="height:10px;width:70%;"></div>
+      </div>
+      <div class="card">
+        <div class="form-label" style="margin-bottom:0.25rem;">空状态 Empty State</div>
+        <div class="empty-state" style="padding:1.5rem 1rem;">
+          <div class="empty-state-icon"><i data-lucide="image-off" style="width:36px;height:36px;"></i></div>
+          <h3>暂无插画</h3>
+          <p>解析小说章节后，插画会在这里显示</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Alpine.js -->
+  <section>
+    <div class="section-title">08 · Alpine.js 交互示例</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+      <div class="card" x-data="{ tab: 'prompt' }">
+        <div class="form-label" style="margin-bottom:0.75rem;">Tabs 切换</div>
+        <div style="display:flex;gap:0.25rem;background:#242424;padding:3px;border-radius:8px;margin-bottom:1rem;">
+          <button class="btn btn-sm" style="flex:1;justify-content:center;" :class="tab==='prompt' ? 'btn-primary' : 'btn-ghost'" @click="tab='prompt'">提示词</button>
+          <button class="btn btn-sm" style="flex:1;justify-content:center;" :class="tab==='negative' ? 'btn-primary' : 'btn-ghost'" @click="tab='negative'">负向词</button>
+          <button class="btn btn-sm" style="flex:1;justify-content:center;" :class="tab==='lora' ? 'btn-primary' : 'btn-ghost'" @click="tab='lora'">Lora</button>
+        </div>
+        <div x-show="tab==='prompt'" style="font-size:0.8125rem;color:#a3a3a3;">编辑正向提示词，描述场景与风格...</div>
+        <div x-show="tab==='negative'" style="font-size:0.8125rem;color:#a3a3a3;">编辑负向提示词，排除不需要的元素...</div>
+        <div x-show="tab==='lora'" style="font-size:0.8125rem;color:#a3a3a3;">添加 Lora 权重，如 &lt;lora:name:0.8&gt;...</div>
+      </div>
+      <div class="card" x-data="{ open: false }">
+        <div class="form-label" style="margin-bottom:0.75rem;">折叠面板 Accordion</div>
+        <button class="btn btn-secondary" style="width:100%;justify-content:space-between;" @click="open=!open">
+          <span>高级参数</span>
+          <i data-lucide="chevron-down" style="width:14px;height:14px;transition:transform 150ms;" :style="open ? 'transform:rotate(180deg)' : ''"></i>
+        </button>
+        <div x-show="open" x-transition style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.625rem;">
+          <div><label class="form-label">Seed</label><input type="number" class="form-input" value="-1"></div>
+          <div><label class="form-label">Sampler</label><select class="form-input form-select"><option>euler</option><option>dpmpp_2m</option><option>ddim</option></select></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 AI Spec -->
+  <section>
+    <div class="section-title">09 · 给 AI 工具的 Prompt 规范</div>
+    <div class="card">
+      <p style="font-size:0.8125rem;color:#a3a3a3;margin-bottom:0.875rem;">在 Claude / Copilot 中生成新页面时，在 prompt 开头加上以下约束：</p>
+      <pre class="code-block">参考 novel-workspace-design-system.html 的样式规范：
+- 使用已定义的 CSS class（.btn .btn-primary .card .form-input .badge 等）
+- 颜色只使用已定义的值，不写 hardcode 颜色
+- 布局：sidebar(220px 固定) + main-content(margin-left:220px)
+- 状态标签用 .badge-success / warning / error / info
+- 加载状态用 Alpine.js x-data loading 模式
+- 图标库：Lucide（已在页面引入），用 &lt;i data-lucide="icon-name"&gt;&lt;/i&gt;
+- 不使用动画，只保留 transition 150ms ease
+- 中英文混排字体：系统字体栈（已在 body 设置）
+- 代码/提示词区域用 .code-block + font-family:monospace</pre>
+    </div>
+  </section>
+
+  <div style="height:3rem;"></div>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+  document.addEventListener('alpine:initialized', () => { setTimeout(() => { if (window.lucide) lucide.createIcons(); }, 100); });
+</script>
+</body>
+</html>
